@@ -292,6 +292,10 @@ impl Touch {
         self.speed_label = speed_label;
         self.slot = slot;
         self.gamepad = gamepad;
+        self.set_battle(battle);
+    }
+
+    pub fn set_battle(&mut self, battle: bool) {
         if battle != self.in_battle {
             self.in_battle = battle;
             if self.settings.auto_battle && self.mode == Mode::Play && self.minimal != battle {

@@ -1011,6 +1011,10 @@ fn rebase_picture(state: &mut WindowState, machine: &Machine) {
     state.view = None;
     state.hd_view = None;
     state.frame_start = None;
+    // The touch controls sampled the old scene before the load, and will be drawn with this one.
+    if state.touch.enabled {
+        state.touch.set_battle(ssd_game::gameplay::in_battle(machine.wram()));
+    }
     note_view(state, machine, Draw::Skip);
 }
 
@@ -3530,6 +3534,19 @@ mod tests {
 
     fn window_state(hooks_switch: HooksSwitch) -> WindowState {
         WindowState::new(Controls::new(HooksArg::Original, hooks_switch, true, true))
+    }
+
+    #[test]
+    fn loading_a_state_outside_battle_restores_the_full_controls_on_the_first_picture() {
+        let (machine, _store) = sram_counter_machine();
+        let mut state = window_state(HooksSwitch::Allowed);
+        state.touch.enabled = true;
+        state.touch.settings.auto_battle = true;
+        state.touch.set_status("x1", 1, false, true);
+        assert!(state.touch.minimal);
+
+        rebase_picture(&mut state, &machine);
+        assert!(!state.touch.minimal);
     }
 
     #[test]
